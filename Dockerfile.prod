@@ -1,0 +1,46 @@
+# Build stage
+FROM node:18-slim AS builder
+
+# Create app directory
+WORKDIR /usr/src/app
+
+# Install app dependencies
+COPY package*.json ./
+COPY client/package*.json ./client/
+
+# Install dependencies
+RUN npm ci
+RUN cd client && npm ci
+
+# Copy source
+COPY . .
+
+# Build client
+RUN cd client && npm run build
+
+# Production stage
+FROM node:18-slim AS production
+
+# Install production dependencies only
+WORKDIR /usr/src/app
+COPY package*.json ./
+RUN npm ci --only=production
+
+# Copy built client and server files
+COPY --from=builder /usr/src/app/client/build ./public
+COPY act.js myrepository.js ./
+
+# Add tini for proper signal handling
+RUN apt-get update && apt-get install -y tini && rm -rf /var/lib/apt/lists/*
+
+# Create non-root user
+RUN groupadd -r nodejs && useradd -r -g nodejs nodejs
+RUN chown -R nodejs:nodejs /usr/src/app
+USER nodejs
+
+# Expose port
+EXPOSE 3001
+
+# Use tini as entrypoint
+ENTRYPOINT ["/usr/bin/tini", "--"]
+CMD ["node", "act.js"]

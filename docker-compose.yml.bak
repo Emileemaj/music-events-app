@@ -1,0 +1,53 @@
+version: '3.8'
+
+services:
+  # SQL Server service
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      - ACCEPT_EULA=Y
+      - SA_PASSWORD=YourStrong!Passw0rd  # Change this in production!
+      - MSSQL_PID=Developer
+    volumes:
+      - ./init.sql:/init.sql
+      - ./setup.sh:/setup.sh
+    ports:
+      - "1433:1433"
+    volumes:
+      # Persist SQL Server data
+      - sqlserver_data:/var/opt/mssql
+      # Mount initialization scripts
+      - ./musicevents.sql:/docker-entrypoint-initdb.d/musicevents.sql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P \"$$SA_PASSWORD\" -Q \"SELECT 1\" || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  # Node.js application service
+  app:
+    build: .
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=production
+      - DB_USER=sa
+      - DB_PASSWORD=YourStrong!Passw0rd  # Match SQL Server SA_PASSWORD
+      - DB_SERVER=sqlserver  # Uses Docker Compose service name
+      - DB_DATABASE=MusicEventsDb
+      - DB_PORT=1433
+      - DB_ENCRYPT=false
+      - DB_TRUST_CERT=true
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    volumes:
+      # Mount for development (comment out in production)
+      - ./:/usr/src/app
+      - /usr/src/app/node_modules
+      - /usr/src/app/client/node_modules
+
+volumes:
+  sqlserver_data:
+    driver: local
