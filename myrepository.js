@@ -25,8 +25,68 @@ let poolPromise = null;
 
 async function getPool() {
   if (poolPromise) return poolPromise;
-  poolPromise = sql.connect(config).then(pool => {
+  poolPromise = sql.connect(config).then(async pool => {
     console.log('Connected to SQL Server');
+    
+    // Create the stored procedures if they don't exist
+    try {
+      await pool.request().query(`
+        USE MusicEventsDb;
+        
+        -- Create GetEvents procedure
+        IF OBJECT_ID('dbo.usp_GetEvents') IS NULL
+        BEGIN
+          EXEC('CREATE PROCEDURE dbo.usp_GetEvents
+          AS
+          BEGIN
+            SET NOCOUNT ON;
+            SELECT Id, Title, EventDate, Location, Description, ImageUrl, CreatedAt
+            FROM Events
+            ORDER BY EventDate DESC;
+          END');
+          PRINT 'Created usp_GetEvents procedure';
+        END
+        
+        -- Create InsertEvent procedure
+        IF OBJECT_ID('dbo.usp_InsertEvent') IS NULL
+        BEGIN
+          EXEC('CREATE PROCEDURE dbo.usp_InsertEvent
+            @Title NVARCHAR(255),
+            @EventDate DATETIME,
+            @Location NVARCHAR(255),
+            @Description NVARCHAR(MAX),
+            @ImageUrl NVARCHAR(MAX)
+          AS
+          BEGIN
+            SET NOCOUNT ON;
+            INSERT INTO Events (Title, EventDate, Location, Description, ImageUrl)
+            VALUES (@Title, @EventDate, @Location, @Description, @ImageUrl);
+            SELECT SCOPE_IDENTITY() as Id;
+          END');
+          PRINT 'Created usp_InsertEvent procedure';
+        END
+        
+        -- Create Events delete procedure
+        IF OBJECT_ID('dbo.usp_DeleteEvent') IS NULL
+        BEGIN
+          EXEC('CREATE PROCEDURE dbo.usp_DeleteEvent
+            @Id INT
+          AS
+          BEGIN
+            SET NOCOUNT ON;
+            DELETE FROM Events WHERE Id = @Id;
+            SELECT @@ROWCOUNT as DeletedCount;
+          END');
+          PRINT 'Created usp_DeleteEvent procedure';
+        END
+      `);
+
+      // Create or update music-related procedures
+      await createMusicProcedures(pool);
+    } catch (err) {
+      console.error('Error creating stored procedures:', err);
+    }
+    
     return pool;
   }).catch(err => {
     poolPromise = null;
@@ -53,26 +113,174 @@ async function getEvents() {
   return result.recordset || [];
 }
 
-async function insertEvent({ title, date, location, description }) {
-  console.log('Inserting event with date:', date);
+async function insertEvent({ title, date, location, description, imageUrl }) {
+  // Parse and validate the date
+  const eventDate = new Date(date);
+  if (isNaN(eventDate.getTime())) {
+    throw new Error(`Invalid date format: ${date}`);
+  }
+  
   const inputs = {
     Title: title,
-    EventDate: new Date(date).toISOString(),
+    EventDate: eventDate.toISOString(),
     Location: location,
-    Description: description
+    Description: description,
+    ImageUrl: imageUrl || null
   };
   const result = await executeStoredProcedure('usp_InsertEvent', inputs);
-  // usp_InsertEvent should return the new id as an output parameter or in recordset
-  if (result && result.recordset && result.recordset[0] && result.recordset[0].Id) {
+  if (result && result.recordset?.[0]?.Id) {
     return result.recordset[0].Id;
   }
   if (result && result.returnValue) return result.returnValue;
   return null;
 }
 
+async function createMusicProcedures(pool) {
+  try {
+    await pool.request().query(`
+      USE MusicEventsDb;
+      
+      -- Create GetMusic procedure if it doesn't exist
+      IF OBJECT_ID('dbo.usp_GetMusic') IS NULL
+      BEGIN
+        EXEC('CREATE PROCEDURE dbo.usp_GetMusic
+          AS
+          BEGIN
+            SET NOCOUNT ON;
+            SELECT Id, Title, Artist, FilePath, CreatedAt
+            FROM Music
+            ORDER BY CreatedAt DESC;
+          END');
+      END
+
+      -- Create GetMusicById procedure if it doesn't exist
+      IF OBJECT_ID('dbo.usp_GetMusicById') IS NULL
+      BEGIN
+        EXEC('CREATE PROCEDURE dbo.usp_GetMusicById
+          @Id INT
+          AS
+          BEGIN
+            SET NOCOUNT ON;
+            SELECT Id, Title, Artist, FilePath, CreatedAt
+            FROM Music
+            WHERE Id = @Id;
+          END');
+      END
+
+      -- Create InsertMusic procedure if it doesn't exist
+      IF OBJECT_ID('dbo.usp_InsertMusic') IS NULL
+      BEGIN
+        EXEC('CREATE PROCEDURE dbo.usp_InsertMusic
+          @Title NVARCHAR(255),
+          @Artist NVARCHAR(255),
+          @FilePath NVARCHAR(MAX)
+          AS
+          BEGIN
+            SET NOCOUNT ON;
+            INSERT INTO Music (Title, Artist, FilePath)
+            VALUES (@Title, @Artist, @FilePath);
+            SELECT SCOPE_IDENTITY() as Id;
+          END');
+      END
+
+      -- Create DeleteMusic procedure if it doesn't exist
+      IF OBJECT_ID('dbo.usp_DeleteMusic') IS NULL
+      BEGIN
+        EXEC('CREATE PROCEDURE dbo.usp_DeleteMusic
+          @Id INT
+          AS
+          BEGIN
+            SET NOCOUNT ON;
+            -- Get the file path before deleting
+            DECLARE @FilePath NVARCHAR(MAX);
+            SELECT @FilePath = FilePath FROM Music WHERE Id = @Id;
+            
+            -- Delete the record
+            DELETE FROM Music WHERE Id = @Id;
+            
+            -- Return both the file path and delete count
+            SELECT @FilePath as FilePath, @@ROWCOUNT as DeletedCount;
+          END');
+      END
+    `);
+    console.log('Created/Updated music-related stored procedures');
+  } catch (err) {
+    console.error('Error creating music stored procedures:', err);
+  }
+}
+
+async function getTracks() {
+  try {
+    const result = await executeStoredProcedure('usp_GetMusic');
+    return result.recordset || [];
+  } catch (err) {
+    console.error('Error getting music:', err);
+    throw err;
+  }
+}
+
+async function getTrackById(id) {
+  try {
+    const result = await executeStoredProcedure('usp_GetMusicById', { Id: id });
+    return result.recordset?.[0];
+  } catch (err) {
+    console.error('Error getting music by id:', err);
+    throw err;
+  }
+}
+
+async function insertTrack({ title, artist, filePath, coverImageUrl }) {
+  try {
+    const inputs = {
+      Title: title,
+      Artist: artist,
+      FilePath: filePath,
+      CoverImageUrl: coverImageUrl || null
+    };
+    const result = await executeStoredProcedure('usp_InsertMusic', inputs);
+    if (result && result.recordset?.[0]?.Id) {
+      return result.recordset[0].Id;
+    }
+    return null;
+  } catch (err) {
+    console.error('Error inserting music:', err);
+    throw err;
+  }
+}
+
+async function deleteEvent(id) {
+  try {
+    const result = await executeStoredProcedure('usp_DeleteEvent', { Id: id });
+    return result.recordset?.[0]?.DeletedCount > 0;
+  } catch (err) {
+    console.error('Database error while deleting event:', err);
+    if (err.message.includes('Could not find stored procedure')) {
+      throw new Error('Delete functionality is not set up properly. Please contact administrator.');
+    }
+    throw err;
+  }
+}
+
+async function deleteTrack(id) {
+  try {
+    const result = await executeStoredProcedure('usp_DeleteMusic', { Id: id });
+    return {
+      filePath: result.recordset?.[0]?.FilePath,
+      success: result.recordset?.[0]?.DeletedCount > 0
+    };
+  } catch (err) {
+    console.error('Error deleting music:', err);
+    throw err;
+  }
+}
+
 module.exports = {
   getEvents,
   insertEvent,
-  // exposing execute for debugging/advanced uses
+  getTracks,
+  getTrackById,
+  insertTrack,
+  deleteEvent,
+  deleteTrack,
   executeStoredProcedure
 };

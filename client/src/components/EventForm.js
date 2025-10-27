@@ -1,69 +1,139 @@
 import React, { useState } from 'react';
+import api from '../api';
+import '../styles/Forms.css';
 
 export default function EventForm({ onInserted }) {
   const [title, setTitle] = useState('');
   const [date, setDate] = useState('');
   const [location, setLocation] = useState('');
   const [description, setDescription] = useState('');
+  const [image, setImage] = useState(null);
+  const [imagePreview, setImagePreview] = useState('');
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  const handleImageChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setImage(file);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImagePreview(reader.result);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
 
   const submit = async (e) => {
     e.preventDefault();
     setLoading(true);
+    setError('');
+    
     try {
-      const payload = { title, date, location, description };
-      console.log('Sending payload:', payload);
-      const res = await fetch('http://localhost:3001/api/events', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-      if (!res.ok) {
-        const errorData = await res.text();
-        console.error('Server response:', errorData);
-        throw new Error(`Insert failed: ${errorData}`);
+      const formData = new FormData();
+      formData.append('title', title);
+      formData.append('date', date);
+      formData.append('location', location);
+      formData.append('description', description);
+      if (image) {
+        formData.append('image', image);
       }
-      const data = await res.json();
-      console.log('Success response:', data);
-      setTitle(''); setDate(''); setLocation(''); setDescription('');
-      if (onInserted) onInserted(data);
+
+      const response = await api.post('/api/events', formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      });
+
+      setTitle('');
+      setDate('');
+      setLocation('');
+      setDescription('');
+      setImage(null);
+      setImagePreview('');
+      
+      if (onInserted) onInserted(response.data);
     } catch (err) {
       console.error('Error details:', err);
-      alert(`Failed to insert event: ${err.message}`);
+      setError(err.message || 'Failed to create event');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <form onSubmit={submit} style={{ marginBottom: 20 }}>
-      <div>
-        <label>Title</label><br />
-        <input value={title} onChange={e => setTitle(e.target.value)} required />
+    <div className="form-page">
+      <div className="form-container">
+        <h2 className="form-title">Create New Event</h2>
+        <form onSubmit={submit}>
+          <div className="form-group">
+            <label className="form-label">Title</label>
+            <input
+              className="form-input"
+              value={title}
+              onChange={e => setTitle(e.target.value)}
+              required
+            />
+          </div>
+          
+          <div className="form-group">
+            <label className="form-label">Date</label>
+            <input
+              className="form-input"
+              type="datetime-local"
+              value={date}
+              onChange={e => setDate(e.target.value)}
+              required
+            />
+          </div>
+          
+          <div className="form-group">
+            <label className="form-label">Location</label>
+            <input
+              className="form-input"
+              value={location}
+              onChange={e => setLocation(e.target.value)}
+            />
+          </div>
+          
+          <div className="form-group">
+            <label className="form-label">Description</label>
+            <textarea
+              className="form-input"
+              value={description}
+              onChange={e => setDescription(e.target.value)}
+              rows="4"
+            />
+          </div>
+
+          <div className="form-group">
+            <label className="form-label">Event Image</label>
+            <div className="file-input-container">
+              <input
+                type="file"
+                className="file-input"
+                accept="image/*"
+                onChange={handleImageChange}
+                id="event-image-upload"
+              />
+              <label htmlFor="event-image-upload" className="file-input-label">
+                Choose Image
+              </label>
+            </div>
+            {imagePreview && (
+              <div className="image-preview">
+                <img src={imagePreview} alt="Preview" />
+              </div>
+            )}
+          </div>
+
+          {error && <div className="error-message">{error}</div>}
+          
+          <button type="submit" className="submit-btn" disabled={loading}>
+            {loading ? 'Creating Event...' : 'Create Event'}
+          </button>
+        </form>
       </div>
-      <div>
-        <label>Date</label><br />
-        <input 
-          type="datetime-local" 
-          value={date} 
-          onChange={e => {
-            console.log('Selected date:', e.target.value);
-            setDate(e.target.value);
-          }} 
-          required 
-        />
-      </div>
-      <div>
-        <label>Location</label><br />
-        <input value={location} onChange={e => setLocation(e.target.value)} />
-      </div>
-      <div>
-        <label>Description</label><br />
-        <textarea value={description} onChange={e => setDescription(e.target.value)} />
-      </div>
-      <div style={{ marginTop: 8 }}>
-        <button type="submit" disabled={loading}>{loading ? 'Saving...' : 'Save Event'}</button>
-      </div>
-    </form>
+    </div>
   );
 }

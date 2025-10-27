@@ -3,7 +3,7 @@
 This workspace contains a Node/Express backend and a React frontend to insert and retrieve music events, plus a SQL Server script to create the database and stored procedures.
 
 Contents
-- act.js - Express server (API + static)
+- app.js - Express server (API + static)
 - myrepository.js - Repository using `mssql` to call stored procedures
 - musicevents.sql - SQL Server script to create DB/table/stored procs
 - public/ - static assets served by the server
