@@ -1,0 +1,129 @@
+/* Global Music Player - Fixed at bottom */
+.global-music-player {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #0a0a0a;
+  border-top: 2px solid #d4af37;
+  padding: 1rem;
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.8);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+}
+
+.global-player-info {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-width: 250px;
+}
+
+.global-player-cover {
+  width: 50px;
+  height: 50px;
+  object-fit: cover;
+  border: 1px solid #444;
+}
+
+.global-player-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.global-player-title {
+  color: #d4af37;
+  font-weight: 600;
+  font-size: 0.95rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.global-player-artist {
+  color: #999;
+  font-size: 0.85rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.global-player-center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.global-player-controls {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.global-player-btn {
+  background: #1a1a1a;
+  color: #d4af37;
+  border: 1px solid #555;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 1rem;
+}
+
+.global-player-btn:hover {
+  background: #2a2a2a;
+  border-color: #d4af37;
+  box-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
+}
+
+.global-player-progress {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.global-player-time {
+  color: #999;
+  font-size: 0.85rem;
+  min-width: 45px;
+  text-align: center;
+}
+
+.global-progress-bar {
+  flex: 1;
+  height: 6px;
+  background: #333;
+  cursor: pointer;
+  position: relative;
+  border: 1px solid #444;
+}
+
+.global-progress-bar:hover {
+  background: #444;
+}
+
+.global-progress-fill {
+  height: 100%;
+  background: linear-gradient(to right, #d4af37, #f4d03f);
+  transition: width 0.1s linear;
+}
+
+@media (max-width: 768px) {
+  .global-music-player {
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1rem 0.5rem;
+  }
+  
+  .global-player-info {
+    width: 100%;
+    min-width: auto;
+  }
+  
+  .global-player-center {
+    width: 100%;
+  }
+}

@@ -3,6 +3,7 @@ const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
 const repository = require('../myrepository');
+const { authenticateToken } = require('./auth');
 
 const router = express.Router();
 
@@ -116,8 +117,8 @@ router.get('/:id/stream', async (req, res) => {
   }
 });
 
-// Upload a new track
-router.post('/', upload.fields([
+// Upload a new track (protected)
+router.post('/', authenticateToken, upload.fields([
   { name: 'audioFile', maxCount: 1 },
   { name: 'coverImage', maxCount: 1 }
 ]), async (req, res) => {
@@ -158,8 +159,8 @@ router.post('/', upload.fields([
   }
 });
 
-// Delete a track
-router.delete('/:id', async (req, res) => {
+// Delete a track (protected)
+router.delete('/:id', authenticateToken, async (req, res) => {
   try {
     const id = parseInt(req.params.id);
     if (isNaN(id)) {

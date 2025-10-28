@@ -50,7 +50,7 @@
 .nav-link:hover {
   color: #fff;
   background: #1a1a1a;
-  border-color: #7421ff;
+  border-color: #d4af37;
   box-shadow: 0 0 15px rgba(116, 33, 255, 0.5);
 }
 
@@ -62,20 +62,20 @@
 
 .nav-link-logout:hover {
   background: #2a2a2a;
-  border-color: #7421ff;
+  border-color: #d4af37;
   box-shadow: 0 0 15px rgba(116, 33, 255, 0.5);
 }
 
 .nav-link-admin {
   padding: 0.75rem 1.5rem;
-  background: #7421ff;
-  border: 1px solid #7421ff;
+  background: #d4af37;
+  border: 1px solid #d4af37;
   color: #fff;
 }
 
 .nav-link-admin:hover {
-  background: #8b33ff;
-  border-color: #8b33ff;
+  background: #e5c100;
+  border-color: #e5c100;
   box-shadow: 0 0 20px rgba(116, 33, 255, 0.8);
 }
 

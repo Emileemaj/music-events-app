@@ -77,12 +77,12 @@ button {
 }
 
 .btn-primary {
-  background-color: #7421ff;
+  background-color: #d4af37;
   color: white;
 }
 
 .btn-primary:hover {
-  background-color: #5a19cc;
+  background-color: #b8941e;
 }
 
 /* Card styles */

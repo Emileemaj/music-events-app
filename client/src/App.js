@@ -1,7 +1,9 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { MusicPlayerProvider } from './context/MusicPlayerContext';
 import Navigation from './components/Navigation';
+import GlobalMusicPlayer from './components/GlobalMusicPlayer';
 import AdminLogin from './components/AdminLogin';
 import Events from './pages/Events';
 import AddEvent from './pages/AddEvent';
@@ -40,6 +42,7 @@ function AppRoutes() {
         />
         <Route path="/contact" element={<Contact />} />
       </Routes>
+      <GlobalMusicPlayer />
     </>
   );
 }
@@ -48,7 +51,9 @@ export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <AppRoutes />
+        <MusicPlayerProvider>
+          <AppRoutes />
+        </MusicPlayerProvider>
       </AuthProvider>
     </BrowserRouter>
   );

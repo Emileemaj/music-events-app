@@ -1,8 +1,8 @@
-/* Music Page Styles */
+/* Music Page Styles - Golden Theme */
 .music-page {
   min-height: calc(100vh - 60px);
   background: linear-gradient(to bottom, #1a1a1a, #0a0a0a);
-  padding: 2rem;
+  padding: 2rem 2rem 120px 2rem; /* Extra padding for global player */
 }
 
 .music-container {
@@ -11,13 +11,13 @@
 }
 
 .music-title {
-  color: #fff;
+  color: #d4af37;
   font-size: 2rem;
   margin-bottom: 2rem;
   text-align: center;
   text-transform: uppercase;
   letter-spacing: 2px;
-  border-bottom: 2px solid #7421ff;
+  border-bottom: 2px solid #d4af37;
   padding-bottom: 1rem;
 }
 
@@ -52,8 +52,8 @@
 }
 
 .music-item.active {
-  background: #2a2a3a;
-  border-left: 3px solid #7421ff;
+  background: #2a2520;
+  border-left: 3px solid #d4af37;
 }
 
 .music-cover {
@@ -70,7 +70,7 @@
 }
 
 .music-track-title {
-  color: #fff;
+  color: #d4af37;
   font-size: 1.1rem;
   margin: 0 0 0.25rem 0;
   font-weight: 600;
@@ -91,8 +91,8 @@
 }
 
 .music-btn {
-  background: #333;
-  color: #fff;
+  background: #1a1a1a;
+  color: #d4af37;
   border: 1px solid #555;
   padding: 0.5rem 1rem;
   cursor: pointer;
@@ -101,8 +101,9 @@
 }
 
 .music-btn:hover {
-  background: #444;
-  border-color: #7421ff;
+  background: #2a2a2a;
+  border-color: #d4af37;
+  box-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
 }
 
 .music-btn-delete {
@@ -113,104 +114,6 @@
 .music-btn-delete:hover {
   background: #a00;
   border-color: #c00;
-}
-
-/* Music Player */
-.music-player {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  background: #0a0a0a;
-  border-top: 2px solid #7421ff;
-  padding: 1.5rem;
-  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.5);
-}
-
-.player-info {
-  text-align: center;
-  margin-bottom: 1rem;
-}
-
-.player-track-title {
-  color: #fff;
-  font-size: 1.2rem;
-  font-weight: 600;
-  margin-bottom: 0.25rem;
-}
-
-.player-artist {
-  color: #999;
-  font-size: 0.9rem;
-}
-
-.player-progress {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin-bottom: 1rem;
-  max-width: 800px;
-  margin-left: auto;
-  margin-right: auto;
-}
-
-.player-time {
-  color: #999;
-  font-size: 0.9rem;
-  min-width: 45px;
-  text-align: center;
-}
-
-.progress-bar {
-  flex: 1;
-  height: 6px;
-  background: #333;
-  cursor: pointer;
-  position: relative;
-  border: 1px solid #444;
-}
-
-.progress-bar:hover {
-  background: #444;
-}
-
-.progress-fill {
-  height: 100%;
-  background: linear-gradient(to right, #7421ff, #9333ea);
-  transition: width 0.1s linear;
-}
-
-.player-controls {
-  display: flex;
-  justify-content: center;
-  gap: 1rem;
-}
-
-.player-btn {
-  background: #333;
-  color: #fff;
-  border: 1px solid #555;
-  padding: 0.75rem 1.5rem;
-  cursor: pointer;
-  transition: all 0.2s;
-  font-size: 1rem;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-}
-
-.player-btn:hover {
-  background: #444;
-  border-color: #7421ff;
-}
-
-.player-btn-main {
-  background: #7421ff;
-  border-color: #7421ff;
-}
-
-.player-btn-main:hover {
-  background: #8b33ff;
-  border-color: #8b33ff;
 }
 
 @media (max-width: 768px) {
@@ -229,16 +132,7 @@
     justify-content: flex-end;
   }
   
-  .player-progress {
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-  
-  .player-time {
-    min-width: auto;
-  }
-  
-  .progress-bar {
-    width: 100%;
+  .music-page {
+    padding: 1rem 1rem 120px 1rem;
   }
 }

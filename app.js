@@ -5,6 +5,7 @@ const path = require('path');
 const cors = require('cors');
 const multer = require('multer');
 const repository = require('./myrepository');
+const { router: authRouter, authenticateToken } = require('./routes/auth');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -34,6 +35,9 @@ app.use(cors({
 app.use(bodyParser.json({limit: '50mb'}));
 app.use(bodyParser.urlencoded({ extended: true, limit: '50mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
+
+// Auth routes
+app.use('/api/auth', authRouter);
 
 // Music routes
 app.use('/api/tracks', require('./routes/music'));
@@ -65,8 +69,8 @@ app.get('/api/events', async (req, res) => {
   }
 });
 
-// API: insert event
-app.post('/api/events', upload.single('image'), async (req, res) => {
+// API: insert event (protected)
+app.post('/api/events', authenticateToken, upload.single('image'), async (req, res) => {
   try {
     const { title, date, location, description } = req.body;
     
@@ -98,8 +102,8 @@ app.post('/api/events', upload.single('image'), async (req, res) => {
   }
 });
 
-// API: delete event
-app.delete('/api/events/:id', async (req, res) => {
+// API: delete event (protected)
+app.delete('/api/events/:id', authenticateToken, async (req, res) => {
   try {
     const id = parseInt(req.params.id);
     if (isNaN(id)) {

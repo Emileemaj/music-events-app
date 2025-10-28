@@ -29,7 +29,7 @@
   margin-bottom: 1.5rem;
   text-transform: uppercase;
   letter-spacing: 2px;
-  border-bottom: 2px solid #7421ff;
+  border-bottom: 2px solid #d4af37;
   padding-bottom: 0.5rem;
 }
 
@@ -62,7 +62,7 @@
 .form-control:focus,
 .form-input:focus {
   outline: none;
-  border-color: #7421ff;
+  border-color: #d4af37;
   box-shadow: 0 0 10px rgba(116, 33, 255, 0.5);
 }
 
@@ -100,7 +100,7 @@
 
 .file-input-label:hover {
   background-color: #444;
-  border-color: #7421ff;
+  border-color: #d4af37;
   box-shadow: 0 0 10px rgba(116, 33, 255, 0.3);
 }
 
@@ -128,9 +128,9 @@
 .submit-btn {
   width: 100%;
   padding: 0.75rem;
-  background-color: #7421ff;
+  background-color: #d4af37;
   color: white;
-  border: 1px solid #7421ff;
+  border: 1px solid #d4af37;
   font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
@@ -140,8 +140,8 @@
 }
 
 .submit-btn:hover {
-  background-color: #8b33ff;
-  border-color: #8b33ff;
+  background-color: #e5c100;
+  border-color: #e5c100;
   box-shadow: 0 0 20px rgba(116, 33, 255, 0.6);
 }
 
@@ -167,7 +167,7 @@
 
 .card:hover {
   background: #252525;
-  border-color: #7421ff;
+  border-color: #d4af37;
   box-shadow: 0 0 20px rgba(116, 33, 255, 0.4);
 }
 

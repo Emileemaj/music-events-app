@@ -1,0 +1,153 @@
+/* Events Page Specific Styles */
+.events-page {
+  padding-bottom: 2rem;
+}
+
+.events-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+/* Month Filter */
+.month-filter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-bottom: 3rem;
+  padding: 1.5rem;
+  background: #1a1a1a;
+  border: 1px solid #444;
+}
+
+.filter-label {
+  color: #d4af37;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-size: 0.95rem;
+}
+
+.month-select {
+  padding: 0.75rem 2rem 0.75rem 1rem;
+  background: #0a0a0a;
+  color: #fff;
+  border: 1px solid #555;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  min-width: 250px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.month-select:hover {
+  border-color: #d4af37;
+  box-shadow: 0 0 10px rgba(212, 175, 55, 0.3);
+}
+
+.month-select:focus {
+  outline: none;
+  border-color: #d4af37;
+  box-shadow: 0 0 15px rgba(212, 175, 55, 0.5);
+}
+
+.month-select option {
+  background: #0a0a0a;
+  padding: 0.5rem;
+}
+
+/* Events Sections */
+.events-section {
+  margin-bottom: 4rem;
+}
+
+.section-title {
+  color: #d4af37;
+  font-size: 2rem;
+  margin-bottom: 2rem;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  border-bottom: 2px solid #d4af37;
+  padding-bottom: 1rem;
+  position: relative;
+}
+
+.section-title::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100px;
+  height: 2px;
+  background: linear-gradient(to right, transparent, #d4af37, transparent);
+}
+
+/* Past Events Section */
+.past-events-section {
+  opacity: 0.85;
+}
+
+.past-events-section .section-title {
+  color: #999;
+  border-bottom-color: #555;
+}
+
+.past-events-section .section-title::after {
+  background: linear-gradient(to right, transparent, #555, transparent);
+}
+
+.past-events-section .card {
+  opacity: 0.8;
+}
+
+.past-events-section .card:hover {
+  opacity: 1;
+}
+
+.past-events-section .card-title {
+  color: #999;
+}
+
+/* Event Date Styling */
+.event-date {
+  font-weight: 600;
+  color: #d4af37 !important;
+  font-size: 0.95rem;
+  margin-bottom: 1rem !important;
+}
+
+.past-events-section .event-date {
+  color: #888 !important;
+}
+
+/* No Events Message */
+.no-events {
+  text-align: center;
+  padding: 4rem 2rem;
+  color: #666;
+  font-size: 1.2rem;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .month-filter {
+    flex-direction: column;
+    padding: 1rem;
+  }
+  
+  .month-select {
+    min-width: 100%;
+  }
+  
+  .section-title {
+    font-size: 1.5rem;
+  }
+  
+  .events-section {
+    margin-bottom: 3rem;
+  }
+}
